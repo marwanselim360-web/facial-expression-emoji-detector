@@ -1,0 +1,8 @@
+model.h5
+model (1).h5
+*.h5
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
