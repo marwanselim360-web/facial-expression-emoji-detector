@@ -1,11 +1,14 @@
 from pathlib import Path
 import cv2
+import gdown
 import numpy as np
 import streamlit as st
 from PIL import Image
 from tensorflow.keras.models import load_model
 
 BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "model.h5"
+GDRIVE_FILE_ID = "1xY3bFG9KVvEfeqnlo45e8nnYcBWwCYLk"
 
 INPUT_CHANNELS = 3
 NORMALIZE = True
@@ -26,9 +29,23 @@ EMOTIONS = [
 ]
 
 
+def ensure_model_file():
+    if MODEL_PATH.exists() and MODEL_PATH.is_file():
+        return MODEL_PATH
+
+    if GDRIVE_FILE_ID:
+        with st.spinner("Downloading model weights from Google Drive..."):
+            url = f"https://drive.google.com/uc?id={GDRIVE_FILE_ID}"
+            gdown.download(url, str(MODEL_PATH), quiet=False)
+
+    return MODEL_PATH
+
+
 @st.cache_resource
 def get_model():
+    resolved_model = ensure_model_file()
     candidates = [
+        resolved_model,
         BASE_DIR / "model.h5",
         BASE_DIR / "model (1).h5",
         *BASE_DIR.glob("*.h5"),
